@@ -256,6 +256,15 @@ function handleAction(room, player, body) {
       if (everyoneGuessed(room)) revealRound(room); else broadcast(room);
       return null;
     }
+    case 'skip': {
+      if (!isHost) return 'Nur der Host kann Songs überspringen.';
+      if (room.phase !== 'guess') return 'Gerade nicht möglich.';
+      if (room.roundIndex + 1 >= room.plan.length) return 'Das ist der letzte Song – nutze „Jetzt auflösen“.';
+      room.plan.splice(room.roundIndex, 1);
+      room.roundIndex -= 1;
+      startRound(room);
+      return null;
+    }
     case 'next': {
       if (!isHost) return 'Nur der Host kann weiter.';
       if (room.phase === 'reveal') { startRound(room); return null; }
@@ -327,7 +336,7 @@ setInterval(() => {
 // Songs: Spotify-Login (gelikte Songs) und Links von Hand
 // ---------------------------------------------------------------------------
 function simplifyTrack(t) {
-  if (!t || !t.id || t.is_local) return null;
+  if (!t || !t.id || t.is_local || t.is_playable === false) return null;
   const images = t.album?.images || [];
   return {
     id: t.id,
@@ -339,7 +348,7 @@ function simplifyTrack(t) {
 
 async function fetchLikedSongs(accessToken) {
   const tracks = [];
-  let url = 'https://api.spotify.com/v1/me/tracks?limit=50';
+  let url = 'https://api.spotify.com/v1/me/tracks?limit=50&market=from_token';
   while (url && tracks.length < MAX_LIKED) {
     const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
     if (res.status === 429) { await new Promise((r) => setTimeout(r, 1500)); continue; }

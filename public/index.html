@@ -332,7 +332,9 @@
         onclick: () => { if (!picked) action('guess', { target: p.pid }); },
       }, avatar(p), h('span', {}, p.name)))),
       h('p', { class: 'muted small', style: 'text-align:center;margin-top:14px' }, `${r.guessedCount} von ${s.players.filter((p) => p.connected).length} haben getippt`),
-      me.isHost ? h('button', { class: 'btn-ghost', style: 'margin-top:8px', onclick: () => action('next') }, 'Jetzt auflösen') : null
+      me.isHost ? h('div', { class: 'row', style: 'margin-top:8px' },
+        h('button', { class: 'btn-ghost', onclick: () => action('skip') }, '⏭ Song überspringen'),
+        h('button', { class: 'btn-ghost', onclick: () => action('next') }, 'Jetzt auflösen')) : null
     );
     runTimer();
   }
