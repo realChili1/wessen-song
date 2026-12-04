@@ -515,7 +515,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && reqUrl.pathname === '/callback') return handleCallback(reqUrl, res);
 
-    if (req.method === 'GET' && reqUrl.pathname === '/health') return sendJson(res, 200, { ok: true, rooms: rooms.size });
+    if (req.method === 'GET' && reqUrl.pathname === '/health') return sendJson(res, 200, { ok: true, rooms: rooms.size, spotifyLogin: SPOTIFY_ENABLED, clientIdGesetzt: Boolean(CLIENT_ID), clientSecretGesetzt: Boolean(CLIENT_SECRET), redirectUri: REDIRECT_URI });
 
     if (req.method === 'GET') return serveStatic(reqUrl, res);
 
